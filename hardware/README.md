@@ -18,9 +18,9 @@ ALUのY -----------------> 書き戻し値の選択 --+--> R0〜R3の指定先
 
 | ファイル | 担当 |
 |---|---|
-| `hx8_alu.v` | 足し算、下位8ビット、C、Zを作る |
-| `hx8_registers.v` | `R0〜R3` を保存し、2つの値を並行に読み出す |
-| `hx8_datapath.v` | 読み出し値をALUへ接続し、即値またはALU結果をレジスタへ戻す |
+| `hx8/alu.v` | 足し算、下位8ビット、C、Zを作る |
+| `hx8/registers.v` | `R0〜R3` を保存し、2つの値を並行に読み出す |
+| `hx8/datapath.v` | 読み出し値をALUへ接続し、即値またはALU結果をレジスタへ戻す |
 
 ### RISCとの関係
 
@@ -56,7 +56,7 @@ ALUのY -----------------> 書き戻し値の選択 --+--> R0〜R3の指定先
 
 ## テスト内容
 
-`hx8_datapath_tb.v` では、44回のチェックを実行します。
+`hx8/tests/datapath_tb.v` では、44回のチェックを実行します。
 
 1. リセットでR0〜R3がすべて0になる
 2. 各レジスタへ個別に値を書き込み、正しく読み出せる
@@ -77,8 +77,8 @@ ALU単体については、全65,536通りの入力も引き続き確認しま�
 
 ```sh
 iverilog -g2012 -s hx8_datapath_tb -o /tmp/hx8_datapath_tb \
-  hardware/hx8_alu.v hardware/hx8_registers.v hardware/hx8_datapath.v \
-  hardware/tests/hx8_datapath_tb.v
+  hardware/hx8/alu.v hardware/hx8/registers.v hardware/hx8/datapath.v \
+  hardware/hx8/tests/datapath_tb.v
 vvp /tmp/hx8_datapath_tb
 ```
 
@@ -92,7 +92,7 @@ PASS: hx8_datapath passed 44 checks
 
 ```sh
 iverilog -g2012 -s hx8_alu_tb -o /tmp/hx8_alu_tb \
-  hardware/hx8_alu.v hardware/tests/hx8_alu_tb.v
+  hardware/hx8/alu.v hardware/hx8/tests/alu_tb.v
 vvp /tmp/hx8_alu_tb
 ```
 

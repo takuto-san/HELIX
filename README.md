@@ -91,12 +91,13 @@ HELIX/
 │   └── jump.hx8        # JZを試す
 ├── hardware/
 │   ├── README.md       # 回路の手順と検証範囲
-│   ├── hx8_alu.v       # ALUとC・Z
-│   ├── hx8_registers.v # R0〜R3の保存と読み書き
-│   ├── hx8_datapath.v  # レジスタとALUの接続
-│   └── tests/
-│       ├── hx8_alu_tb.v # ALUの全組み合わせテスト
-│       └── hx8_datapath_tb.v # 接続44チェック
+│   └── hx8/
+│       ├── alu.v       # ALUとC・Z
+│       ├── registers.v # R0〜R3の保存と読み書き
+│       ├── datapath.v  # レジスタとALUの接続
+│       └── tests/
+│           ├── alu_tb.v # ALUの全組み合わせテスト
+│           └── datapath_tb.v # 接続44チェック
 ├── hx8.py              # アセンブラーとシミュレーター
 ├── test_hx8.py         # HX8のテスト
 ├── tiny.py             # Tinyのコンパイラーと仮想コンピューター
