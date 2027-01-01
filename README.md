@@ -9,7 +9,7 @@ HELIXは、**CPU・メモリ・ストレージ・OS・自作言語を自分で�
 | 名前 | 役割 | 状態 |
 |---|---|---|
 | **HELIX** | プロジェクト全体 | 開発中 |
-| **HX8** | 8ビットCPU | Pythonで5命令、ALU＋R0〜R3をVerilogで検証済み |
+| **HX8** | 8ビットCPU | Pythonで5命令、ALU・R0〜R3・C/ZをVerilogで検証済み |
 | **HX32** | 将来の32ビットCPU | 未設計 |
 | **HELIX One** | 最初の実機 | 未製作 |
 | **helixOS** | 小さな自作OS | 未実装 |
@@ -74,7 +74,7 @@ python3 -m unittest -v
 
 ## ハードウェア
 
-ALUとR0〜R3をVerilogで接続済みです。ALU全65,536通りと接続44チェックを回路シミュレーションで確認済みです。FPGA・実機は未実施です。
+ALU・R0〜R3・C/ZフラグレジスタをVerilogで接続済みです。ALU全65,536通り、フラグ28チェック、接続54チェックを確認済みです。FPGA・実機は未実施です。
 
 [ハードウェアの手順と検証範囲](hardware/README.md)
 
@@ -92,12 +92,14 @@ HELIX/
 ├── hardware/
 │   ├── README.md       # 回路の手順と検証範囲
 │   └── hx8/
-│       ├── alu.v       # ALUとC・Z
+│       ├── alu.v       # ALUとC_next・Z_next
 │       ├── registers.v # R0〜R3の保存と読み書き
-│       ├── datapath.v  # レジスタとALUの接続
+│       ├── flags.v     # C/Zの更新と保持
+│       ├── datapath.v  # レジスタ・ALU・フラグの接続
 │       └── tests/
 │           ├── alu_tb.v # ALUの全組み合わせテスト
-│           └── datapath_tb.v # 接続44チェック
+│           ├── flags_tb.v # フラグ28チェック
+│           └── datapath_tb.v # 接続54チェック
 ├── hx8.py              # アセンブラーとシミュレーター
 ├── test_hx8.py         # HX8のテスト
 ├── tiny.py             # Tinyのコンパイラーと仮想コンピューター
@@ -111,7 +113,7 @@ HELIX/
 
 ## 次の予定
 
-1. PC・命令デコーダー・C/Z保存回路を追加する
+1. PC・命令デコーダーを追加して連続した命令を実行する
 2. `LOAD`・`STORE` と入出力回路を実装し、実機でプログラムを動かす
 3. HX32、helixOS、HELIX Studioを設計する
 
