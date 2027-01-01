@@ -9,7 +9,7 @@ HELIXは、**CPU・メモリ・ストレージ・OS・自作言語を自分で�
 | 名前 | 役割 | 状態 |
 |---|---|---|
 | **HELIX** | プロジェクト全体 | 開発中 |
-| **HX8** | 8ビットCPU | Pythonで5命令を実行可能 |
+| **HX8** | 8ビットCPU | Pythonで5命令を実行可能。ALUをVerilogで検証済み |
 | **HX32** | 将来の32ビットCPU | 未設計 |
 | **HELIX One** | 最初の実機 | 未製作 |
 | **helixOS** | 小さな自作OS | 未実装 |
@@ -72,6 +72,12 @@ python3 -m unittest -v
 
 最後に `OK` と表示されれば成功です。
 
+## ハードウェア
+
+8ビットALUをVerilogで実装し、全65,536通りの回路シミュレーションで検証済みです。FPGA・実機は未実施です。
+
+[ハードウェアの手順と検証範囲](hardware/README.md)
+
 ## ディレクトリ構成
 
 ```text
@@ -83,6 +89,11 @@ HELIX/
 ├── examples/
 │   ├── add.hx8         # 8ビットの折り返しを試す
 │   └── jump.hx8        # JZを試す
+├── hardware/
+│   ├── README.md       # 回路の手順と検証範囲
+│   ├── hx8_alu.v       # ALUとC・Z
+│   └── tests/
+│       └── hx8_alu_tb.v # ALUの全組み合わせテスト
 ├── hx8.py              # アセンブラーとシミュレーター
 ├── test_hx8.py         # HX8のテスト
 ├── tiny.py             # Tinyのコンパイラーと仮想コンピューター
@@ -96,8 +107,8 @@ HELIX/
 
 ## 次の予定
 
-1. `LOAD`・`STORE` を追加してメモリを読み書きする
-2. CPUを実機の回路で動かす
+1. `R0〜R3` のレジスタと、PC・命令デコーダーを回路へ追加する
+2. `LOAD`・`STORE` と入出力回路を実装し、実機でプログラムを動かす
 3. HX32、helixOS、HELIX Studioを設計する
 
 [HX8の詳しい設計はこちら](docs/hx8.md)
