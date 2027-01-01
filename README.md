@@ -9,7 +9,7 @@ HELIXは、**CPU・メモリ・ストレージ・OS・自作言語を自分で�
 | 名前 | 役割 | 状態 |
 |---|---|---|
 | **HELIX** | プロジェクト全体 | 開発中 |
-| **HX8** | 8ビットCPU | Pythonで5命令を実行可能。ALUをVerilogで検証済み |
+| **HX8** | 8ビットCPU | Pythonで5命令、ALU＋R0〜R3をVerilogで検証済み |
 | **HX32** | 将来の32ビットCPU | 未設計 |
 | **HELIX One** | 最初の実機 | 未製作 |
 | **helixOS** | 小さな自作OS | 未実装 |
@@ -74,7 +74,7 @@ python3 -m unittest -v
 
 ## ハードウェア
 
-8ビットALUをVerilogで実装し、全65,536通りの回路シミュレーションで検証済みです。FPGA・実機は未実施です。
+ALUとR0〜R3をVerilogで接続済みです。ALU全65,536通りと接続44チェックを回路シミュレーションで確認済みです。FPGA・実機は未実施です。
 
 [ハードウェアの手順と検証範囲](hardware/README.md)
 
@@ -92,8 +92,11 @@ HELIX/
 ├── hardware/
 │   ├── README.md       # 回路の手順と検証範囲
 │   ├── hx8_alu.v       # ALUとC・Z
+│   ├── hx8_registers.v # R0〜R3の保存と読み書き
+│   ├── hx8_datapath.v  # レジスタとALUの接続
 │   └── tests/
-│       └── hx8_alu_tb.v # ALUの全組み合わせテスト
+│       ├── hx8_alu_tb.v # ALUの全組み合わせテスト
+│       └── hx8_datapath_tb.v # 接続44チェック
 ├── hx8.py              # アセンブラーとシミュレーター
 ├── test_hx8.py         # HX8のテスト
 ├── tiny.py             # Tinyのコンパイラーと仮想コンピューター
@@ -107,7 +110,7 @@ HELIX/
 
 ## 次の予定
 
-1. `R0〜R3` のレジスタと、PC・命令デコーダーを回路へ追加する
+1. PC・命令デコーダー・C/Z保存回路を追加する
 2. `LOAD`・`STORE` と入出力回路を実装し、実機でプログラムを動かす
 3. HX32、helixOS、HELIX Studioを設計する
 
