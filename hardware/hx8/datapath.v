@@ -18,8 +18,12 @@ module hx8_datapath (
     output wire       zero
 );
     wire [7:0] selected_write_data;
+    wire alu_carry;
+    wire alu_zero;
+    wire update_flags;
 
     assign selected_write_data = write_from_alu ? result : immediate;
+    assign update_flags = write_enable && write_from_alu;
 
     hx8_registers registers (
         .clk(clk),
@@ -37,8 +41,18 @@ module hx8_datapath (
         .a(source_a_value),
         .b(source_b_value),
         .y(result),
-        .c(carry),
-        .z(zero)
+        .c(alu_carry),
+        .z(alu_zero)
+    );
+
+    hx8_flags flags (
+        .clk(clk),
+        .reset(reset),
+        .update(update_flags),
+        .next_carry(alu_carry),
+        .next_zero(alu_zero),
+        .carry(carry),
+        .zero(zero)
     );
 endmodule
 

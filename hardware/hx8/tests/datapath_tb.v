@@ -115,8 +115,18 @@ module hx8_datapath_tb;
         begin
             #1;
             expect_value("ALU result", result, expected_result);
-            expect_value("ALU carry", carry, expected_carry);
-            expect_value("ALU zero", zero, expected_zero);
+            expect_value("saved carry", carry, expected_carry);
+            expect_value("saved zero", zero, expected_zero);
+        end
+    endtask
+
+    task expect_flags;
+        input expected_carry;
+        input expected_zero;
+        begin
+            #1;
+            expect_value("saved carry", carry, expected_carry);
+            expect_value("saved zero", zero, expected_zero);
         end
     endtask
 
@@ -140,6 +150,7 @@ module hx8_datapath_tb;
         reset = 1;
         step_clock;
         reset = 0;
+        expect_flags(1'b0, 1'b0);
         expect_all_zero;
 
         // Each register accepts a direct write independently.
@@ -165,6 +176,8 @@ module hx8_datapath_tb;
 
         write_direct(2'd0, 8'd250);
         write_direct(2'd1, 8'd10);
+        // SET-like writes must retain the previous C=0 and Z=1.
+        expect_flags(1'b0, 1'b1);
         add_register(2'd2, 2'd0, 2'd1);
         expect_alu(8'd4, 1'b1, 1'b0);
         expect_register(2'd2, 8'd4);
@@ -182,8 +195,8 @@ module hx8_datapath_tb;
         write_direct(2'd0, 8'd250);
         write_direct(2'd1, 8'd10);
         add_register(2'd0, 2'd0, 2'd1);
-        // R0 = 4 proves the old 250 was read. New ALU inputs now show 4 + 10.
-        expect_alu(8'd14, 1'b0, 1'b0);
+        // R0 = 4 proves the old 250 was read. Saved flags stay 4 => C=1, Z=0.
+        expect_alu(8'd14, 1'b1, 1'b0);
         expect_register(2'd0, 8'd4);
 
         // Two independent read ports select different registers in parallel.
@@ -197,7 +210,8 @@ module hx8_datapath_tb;
         #1;
         expect_value("source A", source_a_value, 8'd33);
         expect_value("source B", source_b_value, 8'd44);
-        expect_alu(8'd77, 1'b0, 1'b0);
+        // Reading new sources changes the ALU result but must not update flags.
+        expect_alu(8'd77, 1'b1, 1'b0);
 
         // Write-enable low preserves the destination across a clock edge.
         write_enable = 1'b0;
@@ -206,6 +220,7 @@ module hx8_datapath_tb;
         immediate = 8'd123;
         step_clock;
         expect_register(2'd0, 8'd11);
+        expect_flags(1'b1, 1'b0);
 
         // A requested value is invisible until the next rising edge.
         write_address = 2'd0;
@@ -218,11 +233,13 @@ module hx8_datapath_tb;
         step_clock;
         write_enable = 1'b0;
         expect_register(2'd0, 8'd42);
+        expect_flags(1'b1, 1'b0);
 
         // Reset also works after several writes and ALU operations.
         reset = 1;
         step_clock;
         reset = 0;
+        expect_flags(1'b0, 1'b0);
         expect_all_zero;
 
         if (errors != 0) begin
