@@ -74,17 +74,25 @@ python3 -m unittest -v
 
 ## ディレクトリ構成
 
-| パス | 内容 |
-|---|---|
-| `README.md` | このファイル |
-| `docs/` | [HELIX-8設計](docs/helix-8.md)と[Tinyの説明](docs/tiny.md) |
-| `helix8.py` | HELIX-8のアセンブラーとシミュレーター |
-| `examples/` | `add.h8` と `jump.h8` のサンプル |
-| `test_helix8.py` | HELIX-8のテスト |
-| `tiny.py` | Tinyのコンパイラーと仮想コンピューター |
-| `demo.tiny` / `read.tiny` | Tinyのサンプル |
-| `test_tiny.py` | Tinyのテスト |
-| `.gitignore` | 生成物の除外設定 |
+```text
+HELIX/
+├── README.md              # 概要と実行手順
+├── docs/
+│   ├── helix-8.md         # HELIX-8の設計
+│   └── tiny.md            # Tinyの説明
+├── examples/
+│   ├── add.h8             # 8ビットの折り返しを試す
+│   └── jump.h8            # JZを試す
+├── helix8.py              # アセンブラーとシミュレーター
+├── test_helix8.py         # HELIX-8のテスト
+├── tiny.py                # Tinyのコンパイラーと仮想コンピューター
+├── demo.tiny              # Tinyの計算・保存サンプル
+├── read.tiny              # Tinyの読み出しサンプル
+├── test_tiny.py           # Tinyのテスト
+└── .gitignore             # 生成物の除外設定
+```
+
+詳細：[HELIX-8設計](docs/helix-8.md) / [Tinyの説明](docs/tiny.md)
 
 ## 次の予定
 
