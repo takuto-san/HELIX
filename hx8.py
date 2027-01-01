@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HELIX-8 assembler and reference simulator. Hardware is simulated."""
+"""HX8 assembler and reference simulator. Hardware is simulated."""
 import argparse
 from pathlib import Path
 import sys
@@ -49,7 +49,7 @@ def require_operands(mnemonic, tokens, total):
 
 
 def assemble(source):
-    """Translate HELIX-8 assembly text into four-byte instructions."""
+    """Translate HX8 assembly text into four-byte instructions."""
     code = []
     jumps = []
 
@@ -109,8 +109,8 @@ def check_register(index):
         raise ValueError('不正なレジスタ番号です: R{}'.format(index))
 
 
-class Helix8:
-    """A small HELIX-8 computer with simulated memory and registers."""
+class HX8:
+    """A small HX8 computer with simulated memory and registers."""
 
     def __init__(self, code, trace=False):
         if not code or len(code) % INSTRUCTION_SIZE or len(code) > CODE_SIZE:
@@ -172,13 +172,13 @@ class Helix8:
 
 
 def main():
-    parser = argparse.ArgumentParser(description='HELIX-8のアセンブラーとシミュレーター')
-    parser.add_argument('source', type=Path, help='HELIX-8アセンブリーのファイル')
+    parser = argparse.ArgumentParser(description='HX8のアセンブラーとシミュレーター')
+    parser.add_argument('source', type=Path, help='HX8アセンブリーのファイル')
     parser.add_argument('--trace', action='store_true', help='各命令の実行前の状態を表示')
     args = parser.parse_args()
     try:
         source = args.source.read_text(encoding='utf-8')
-        Helix8(assemble(source), trace=args.trace).run()
+        HX8(assemble(source), trace=args.trace).run()
     except (OSError, ValueError) as exc:
         print('エラー: {}'.format(exc), file=sys.stderr)
         return 1

@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 
-from helix8 import Helix8, assemble
+from hx8 import HX8, assemble
 
 
 BASE = Path(__file__).resolve().parent
@@ -15,13 +15,13 @@ BASE = Path(__file__).resolve().parent
 def execute(source, trace=False):
     stdout = io.StringIO()
     stderr = io.StringIO()
-    cpu = Helix8(assemble(source), trace=trace)
+    cpu = HX8(assemble(source), trace=trace)
     with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
         cpu.run()
     return stdout.getvalue(), stderr.getvalue(), cpu
 
 
-class Helix8Test(unittest.TestCase):
+class HX8Test(unittest.TestCase):
     def test_assembler_produces_four_byte_instructions(self):
         source = '''\
 SET R0, 250
@@ -122,7 +122,7 @@ HALT
     def test_maximum_instruction_capacity(self):
         code = assemble('SET R0, 0\n' * 31 + 'HALT\n')
         self.assertEqual(len(code), 128)
-        cpu = Helix8(code)
+        cpu = HX8(code)
         cpu.run()
         self.assertEqual(cpu.pc, 128)
 
@@ -147,25 +147,25 @@ HALT
     def test_bad_machine_code_and_missing_halt_are_rejected(self):
         for code in (b'\xff\x00\x00\x00', b'\x01\x04\x01\x00'):
             with self.subTest(code=code), self.assertRaises(ValueError):
-                Helix8(code).run()
+                HX8(code).run()
         with self.assertRaisesRegex(ValueError, 'HALT'):
-            Helix8(assemble('SET R0, 1\n')).run()
+            HX8(assemble('SET R0, 1\n')).run()
         for code in (b'', b'\x00\x00', b'\x00' * 132):
             with self.subTest(size=len(code)), self.assertRaises(ValueError):
-                Helix8(code)
+                HX8(code)
 
     def test_command_line_samples(self):
-        for name, expected in (('add.h8', '4\n'), ('jump.h8', '0\n')):
+        for name, expected in (('add.hx8', '4\n'), ('jump.hx8', '0\n')):
             with self.subTest(name=name):
                 result = subprocess.run(
-                    [sys.executable, str(BASE / 'helix8.py'), str(BASE / 'examples' / name)],
+                    [sys.executable, str(BASE / 'hx8.py'), str(BASE / 'examples' / name)],
                     text=True,
                     capture_output=True,
                     check=True,
                 )
                 self.assertEqual(result.stdout, expected)
         traced = subprocess.run(
-            [sys.executable, str(BASE / 'helix8.py'), str(BASE / 'examples' / 'add.h8'), '--trace'],
+            [sys.executable, str(BASE / 'hx8.py'), str(BASE / 'examples' / 'add.hx8'), '--trace'],
             text=True,
             capture_output=True,
             check=True,
@@ -175,10 +175,10 @@ HALT
 
     def test_command_line_reports_error_without_traceback(self):
         with tempfile.TemporaryDirectory() as tmp:
-            source = Path(tmp) / 'bad.h8'
+            source = Path(tmp) / 'bad.hx8'
             source.write_text('SET R4, 1\n', encoding='utf-8')
             result = subprocess.run(
-                [sys.executable, str(BASE / 'helix8.py'), str(source)],
+                [sys.executable, str(BASE / 'hx8.py'), str(source)],
                 text=True,
                 capture_output=True,
             )
